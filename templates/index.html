@@ -1,0 +1,700 @@
+{% extends "base.html" %}
+
+{% block title %}Teapedia Baim Serang{% endblock %}
+
+{% block content %}
+<style>
+  .home-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px 60px;
+  }
+
+  .hero-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 0.90fr 1.10fr;
+    width: 100%;
+    min-height: 454px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #092117;
+    border: 1.5px solid rgba(245, 217, 140, 0.88);
+    box-shadow:
+      0 32px 76px rgba(4, 15, 11, 0.52),
+      0 0 0 1px rgba(255, 245, 210, 0.24) inset;
+  }
+
+  .hero-card::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 20px;
+    border: 1px solid rgba(246, 222, 156, 0.42);
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .hero-card-left {
+    position: relative;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 42%, rgba(248, 225, 158, 0.24) 0%, rgba(212, 175, 55, 0.05) 60%, transparent 82%),
+      radial-gradient(circle at 100% 0%, rgba(242, 215, 145, 0.16), transparent 46%),
+      linear-gradient(155deg, #215b42 0%, #103425 56%, #061810 100%);
+    display: flex;
+    align-items: center;
+    padding: 42px 32px 38px 50px;
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  .hero-card-left::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(3, 12, 8, 0.62) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .hero-waves-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .corner-orn {
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    fill: none;
+    stroke: rgba(250, 229, 170, 0.96);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 8px rgba(235, 204, 128, 0.34));
+  }
+
+  .corner-tl {
+    top: 15px;
+    left: 15px;
+    width: 102px;
+    height: 102px;
+  }
+
+  .corner-bl {
+    bottom: 15px;
+    left: 15px;
+    width: 102px;
+    height: 102px;
+  }
+
+  .leaf-asset {
+    position: absolute;
+    pointer-events: none;
+    z-index: 4;
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    opacity: 0.95;
+    user-select: none;
+    filter: drop-shadow(0 0 9px rgba(235, 204, 128, 0.3));
+  }
+
+  .leaf-bl {
+    bottom: 6px;
+    left: 6px;
+    transform: scale(-1.3, 1.3) rotate(-14deg);
+  }
+
+  .hero-card-content {
+    position: relative;
+    z-index: 5;
+    color: #fdfaf2;
+    width: 100%;
+    text-align: center;
+  }
+
+  .hero-kicker-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(252, 236, 186, 0.22), rgba(212, 175, 55, 0.06));
+    border: 1px solid rgba(248, 226, 164, 0.84);
+    box-shadow: 0 0 24px rgba(212, 175, 55, 0.22);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: #fff2cf;
+  }
+
+  .hero-brand {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(3.35rem, 4.6vw, 4.4rem);
+    font-weight: 700;
+    line-height: 0.94;
+    margin: 0 0 11px;
+    letter-spacing: -0.01em;
+    background: linear-gradient(160deg, #ffffff 0%, #f8e6ae 42%, #d6a847 78%, #fff2c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #ebd089;
+    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.54));
+  }
+
+  .hero-gold-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    max-width: 256px;
+    margin: 0 auto 16px;
+  }
+
+  .hero-gold-rule span {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(235, 204, 128, 0.08), rgba(248, 226, 164, 0.96), rgba(235, 204, 128, 0.08));
+  }
+
+  .hero-crest {
+    font-style: normal;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: #f6e3b6;
+  }
+
+  .hero-tagline {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: #fffdf7;
+    margin: 0 0 7px;
+  }
+
+  .hero-desc {
+    font-size: 13.5px;
+    color: rgba(252, 248, 238, 0.9);
+    max-width: 375px;
+    margin: 0 auto 23px;
+    line-height: 1.56;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 11px;
+    margin-bottom: 25px;
+  }
+
+  .hero-actions a.btn-gold,
+  .hero-actions a.btn-outline-light {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 24px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+  }
+
+  .hero-actions a.btn-gold {
+    background: linear-gradient(135deg, #fff9e0 0%, #e7c066 52%, #b5882d 100%);
+    color: #0c261b;
+    border: 1px solid rgba(255, 253, 242, 0.92);
+    box-shadow: 0 0 28px rgba(235, 204, 128, 0.45), 0 10px 22px rgba(0, 0, 0, 0.34);
+  }
+
+  .hero-actions a.btn-gold::after {
+    content: "";
+    position: absolute;
+    top: -45%;
+    left: -75%;
+    width: 45%;
+    height: 190%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    transform: rotate(22deg);
+    animation: goldSweep 4.6s ease-in-out infinite;
+  }
+
+  @keyframes goldSweep {
+    0%, 72% { left: -75%; }
+    100% { left: 155%; }
+  }
+
+  .hero-actions a.btn-outline-light {
+    background: rgba(255, 249, 232, 0.06);
+    border: 1.5px solid rgba(245, 220, 152, 0.72);
+    color: #fdf6e2;
+  }
+
+  .hero-actions a.btn-gold:hover,
+  .hero-actions a.btn-outline-light:hover {
+    transform: translateY(-2px);
+  }
+
+  .hero-footer-line {
+    width: 100%;
+    max-width: 420px;
+    height: 1px;
+    margin: 0 auto 13px;
+    background: linear-gradient(90deg, rgba(235, 204, 128, 0.08) 0%, rgba(248, 226, 164, 0.9) 50%, rgba(235, 204, 128, 0.08) 100%);
+  }
+
+  .hero-stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    text-align: left;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-item strong {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #fff0c8;
+  }
+
+  .stat-item span {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: rgba(252, 248, 238, 0.88);
+  }
+
+  .stat-item .stat-hours {
+    color: rgba(248, 231, 188, 0.98);
+  }
+
+  .stat-divider {
+    width: 1px;
+    height: 32px;
+    background: linear-gradient(180deg, transparent, rgba(245, 220, 152, 0.78), transparent);
+  }
+
+  .hero-card-right {
+    position: relative;
+    background: #efe7d6;
+    overflow: hidden;
+    min-height: 454px;
+  }
+
+  .hero-card-right::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 82px;
+    background: linear-gradient(90deg, rgba(16, 52, 37, 0.48), rgba(248, 226, 164, 0.16) 38%, transparent 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .hero-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 28% center;
+    display: block;
+    filter: saturate(1.08) contrast(1.05);
+  }
+
+  .hero-wave-divider {
+    position: absolute;
+    top: 0;
+    left: -2px;
+    width: 58px;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .featured-section {
+    margin-top: 38px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 16px;
+  }
+
+  .section-eyebrow {
+    color: #b58d38;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    margin: 0 0 4px;
+  }
+
+  .section-header h2 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 31px;
+    color: #143326;
+    margin: 0;
+  }
+
+  .link-more {
+    color: #143326;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  .link-more:hover {
+    color: #a88234;
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .fav-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
+    border: 1px solid rgba(214, 178, 103, 0.38);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    gap: 14px;
+    align-items: stretch;
+    box-shadow: 0 10px 26px rgba(15, 47, 36, 0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+
+  .fav-card:hover {
+    transform: translateY(-3px);
+    border-color: #d6b267;
+    box-shadow: 0 16px 34px rgba(15, 47, 36, 0.1);
+  }
+
+  .fav-thumb {
+    width: 102px;
+    min-width: 102px;
+    height: 112px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #f0ebe0;
+  }
+
+  .fav-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .fav-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .fav-info h3 {
+    font-size: 15.5px;
+    color: #143326;
+    margin: 0 0 2px;
+  }
+
+  .fav-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #66736c;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+  }
+
+  .fav-badge {
+    display: inline-block;
+    background: #f4ebd0;
+    color: #8a6d1d;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .fav-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .fav-price {
+    font-weight: 700;
+    font-size: 15px;
+    color: #143326;
+  }
+
+  .btn-add-soft {
+    background: #fffdf9;
+    color: #143326;
+    border: 1px solid rgba(214, 178, 103, 0.65);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-add-soft:hover {
+    background: linear-gradient(135deg, #1a4b39, #0f2f24);
+    color: #fdfaf2;
+    border-color: #d6b267;
+  }
+
+  @media (max-width: 920px) {
+    .home-wrap {
+      padding: 14px 12px 48px;
+    }
+    .hero-card {
+      grid-template-columns: 1fr;
+      min-height: auto;
+      border-radius: 22px;
+    }
+    .hero-card::after {
+      inset: 7px;
+      border-radius: 17px;
+    }
+    .hero-card-left {
+      padding: 34px 20px 28px;
+    }
+    .corner-tl,
+    .corner-bl {
+      width: 58px;
+      height: 58px;
+      top: 12px;
+      left: 12px;
+    }
+    .corner-bl {
+      top: auto;
+      bottom: 12px;
+    }
+    .leaf-asset {
+      width: 52px;
+      height: 52px;
+    }
+    .hero-tagline {
+      font-size: 21px;
+    }
+    .hero-desc {
+      font-size: 12.5px;
+      margin-bottom: 20px;
+    }
+    .hero-actions a.btn-gold,
+    .hero-actions a.btn-outline-light {
+      padding: 10px 20px;
+      font-size: 12.5px;
+    }
+    .hero-stats {
+      text-align: center;
+      gap: 10px;
+    }
+    .stat-divider,
+    .hero-wave-divider {
+      display: none;
+    }
+    .hero-card-right {
+      min-height: 288px;
+    }
+    .hero-card-img {
+      object-position: center center;
+    }
+    .section-header {
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .section-header h2 {
+      font-size: 26px;
+    }
+    .featured-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .fav-card {
+      padding: 10px;
+      gap: 12px;
+    }
+    .fav-thumb {
+      width: 90px;
+      min-width: 90px;
+      height: 98px;
+    }
+  }
+</style>
+
+<div class="home-wrap">
+  <section class="hero-card">
+    <div class="hero-card-left">
+      <svg class="hero-waves-svg" viewBox="0 0 500 454" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="rgba(248, 226, 164, 0.16)" stroke-width="1">
+          <circle cx="518" cy="12" r="72" />
+          <circle cx="518" cy="12" r="94" />
+          <circle cx="518" cy="12" r="116" />
+          <circle cx="518" cy="12" r="142" stroke-dasharray="3 6" />
+        </g>
+      </svg>
+
+      <svg class="corner-orn corner-tl" viewBox="0 0 118 118" stroke-width="1.5" aria-hidden="true">
+        <line x1="26" y1="6" x2="110" y2="6" />
+        <line x1="6" y1="26" x2="6" y2="110" />
+        <line x1="30" y1="13" x2="96" y2="13" stroke-opacity="0.65" />
+        <line x1="13" y1="30" x2="13" y2="96" stroke-opacity="0.65" />
+        <path d="M 6,26 Q 6,6 26,6" stroke-opacity="0.72" />
+        <polygon points="10,10 15,5 20,10 15,15" fill="rgba(250, 229, 170, 0.98)" stroke="none" />
+      </svg>
+
+      <svg class="corner-orn corner-bl" viewBox="0 0 118 118" stroke-width="1.5" aria-hidden="true">
+        <line x1="26" y1="112" x2="110" y2="112" />
+        <line x1="6" y1="92" x2="6" y2="8" />
+        <line x1="30" y1="105" x2="96" y2="105" stroke-opacity="0.65" />
+        <line x1="13" y1="88" x2="13" y2="22" stroke-opacity="0.65" />
+        <path d="M 6,92 Q 6,112 26,112" stroke-opacity="0.72" />
+        <polygon points="10,108 15,103 20,108 15,113" fill="rgba(250, 229, 170, 0.98)" stroke="none" />
+      </svg>
+
+      <img src="{{ url_for('static', filename='images/gold-leaf.png') }}?v=20261220_final" class="leaf-asset leaf-bl" alt="">
+
+      <div class="hero-card-content">
+        <div class="hero-kicker-row">
+          <div class="hero-kicker">
+            <span>&#9670;</span>
+            <span>SIP, CHILL, REPEAT</span>
+            <span>&#9670;</span>
+          </div>
+        </div>
+
+        <h1 class="hero-brand">Teapedia</h1>
+
+        <div class="hero-gold-rule" aria-hidden="true">
+          <span></span>
+          <i class="hero-crest">EST. SERANG</i>
+          <span></span>
+        </div>
+
+        <p class="hero-tagline">Teh Enak Gak Pake Ribet</p>
+        <p class="hero-desc">
+          Gelasnya estetik, rasanya gak sok mahal, pulangnya selalu bawa cerita.
+        </p>
+
+        <div class="hero-actions">
+          <a href="{{ url_for('menu') }}" class="btn-gold">Lihat Katalog &rarr;</a>
+          <a href="{{ url_for('kontak') }}" class="btn-outline-light">Lokasi Outlet</a>
+        </div>
+
+        <div class="hero-footer-line" aria-hidden="true"></div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <strong>Cipocok Jaya | Jl. Mayabon No. 3/6</strong>
+            <span class="stat-hours">Buka: 10:00 - 21:00 WIB</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <strong>@teapedia_baim</strong>
+            <span>Order via WhatsApp</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card-right">
+      <img
+        src="{{ url_for('static', filename='images/hero-lemon-tea.jpg') }}?v=20261220_final"
+        alt="Teapedia Baim Serang"
+        class="hero-card-img"
+      >
+      <svg class="hero-wave-divider" viewBox="0 0 58 454" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldRim" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff8de" />
+            <stop offset="50%" stop-color="#e5be63" />
+            <stop offset="100%" stop-color="#fae9b4" />
+          </linearGradient>
+        </defs>
+        <path d="M 0,0 L 14,0 C 54,114 -4,274 28,454 L 0,454 Z" fill="#103425" />
+        <path d="M 14,0 C 54,114 -4,274 28,454" fill="none" stroke="url(#goldRim)" stroke-width="3.2" />
+      </svg>
+    </div>
+  </section>
+
+  <section class="featured-section">
+    <div class="section-header">
+      <div>
+        <p class="section-eyebrow">MENU UNGGULAN</p>
+        <h2>Favorit Pelanggan</h2>
+      </div>
+      <a href="{{ url_for('menu') }}" class="link-more">Lihat Semua Menu &rarr;</a>
+    </div>
+
+    <div class="featured-grid">
+      {% for item in featured | default([]) %}
+      <article class="fav-card">
+        <div class="fav-thumb">
+          <img
+            src="{{ url_for('static', filename='images/' ~ (item.img | default('hero-lemon-tea.jpg'))) }}?v=20261220_final"
+            alt="{{ item.nama | default('Menu Teapedia') }}"
+          >
+        </div>
+        <div class="fav-info">
+          <div>
+            <h3>{{ item.nama | default('Menu') }}</h3>
+            <p class="fav-sub">{{ item.sub | default('') }}</p>
+            {% if item.badge %}
+            <span class="fav-badge">{{ item.badge }}</span>
+            {% endif %}
+          </div>
+          <div class="fav-bottom">
+            <span class="fav-price">{{ item.harga | rupiah }}</span>
+            <button
+              type="button"
+              class="btn-add-soft btn-add"
+              data-id="{{ item.id | default('') }}"
+              data-nama="{{ item.nama | default('') }}"
+              data-harga="{{ item.harga | default(0) }}"
+            >
+              + Tambah
+            </button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

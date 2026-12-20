@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Katalog Menu — Teapedia Baim Serang{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="banner">
+    <div class="banner-inner">
+      <div>
+        <div class="banner-kicker">
+          <span class="banner-kicker-dot" aria-hidden="true">&#10022;</span>
+          <span>FRESH BREW &amp; SNACKS</span>
+          <span class="banner-kicker-dot" aria-hidden="true">&#10022;</span>
+        </div>
+        <h1 class="banner-title">Katalog Teapedia</h1>
+        <div class="banner-rule" aria-hidden="true"></div>
+        <p class="banner-desc">
+          Masukin keranjang, atur jumlahnya, lalu kirim pesanan ke WhatsApp.
+        </p>
+      </div>
+      <button type="button" class="btn-gold" data-open-cart>Lihat Keranjang &rarr;</button>
+    </div>
+  </section>
+
+  <div class="menu-toolbar">
+    <input
+      type="search"
+      id="menuSearch"
+      class="menu-search-input"
+      placeholder="Cari rose milk tea, boba, risol, dimsum..."
+      aria-label="Cari menu Teapedia"
+    />
+
+    <div class="filter-row">
+      <div class="tabs" role="tablist" aria-label="Filter Kategori Menu">
+        <button type="button" class="tab-btn is-active" data-filter="Semua">Semua Menu</button>
+        <button type="button" class="tab-btn" data-filter="Minuman">Minuman</button>
+        <button type="button" class="tab-btn" data-filter="Camilan">Camilan</button>
+      </div>
+      <div class="item-count" id="menuCountText">{{ items|length }} varian tersedia</div>
+    </div>
+  </div>
+
+  <section class="menu-grid" id="menuGrid">
+    {% for item in items %}
+    <article
+      class="menu-card"
+      data-category="{{ item.kategori }}"
+      data-search="{{ (item.nama ~ ' ' ~ item.sub ~ ' ' ~ item.desc)|lower }}"
+    >
+      <div class="menu-thumb-wrap">
+        {% if item.img %}
+          <img
+            class="menu-thumb"
+            src="{{ url_for('static', filename='images/' ~ item.img) }}"
+            alt="{{ item.nama }}"
+            loading="lazy"
+          />
+        {% else %}
+          <div class="menu-thumb-placeholder">Foto belum tersedia</div>
+        {% endif %}
+      </div>
+
+      <div class="menu-body">
+        <div class="meta-line">
+          <span class="meta-sub">{{ item.sub }}</span>
+          {% if item.badge %}
+            <span class="badge">{{ item.badge }}</span>
+          {% endif %}
+        </div>
+        <h2 class="menu-title">{{ item.nama }}</h2>
+        <p class="menu-desc">{{ item.desc }}</p>
+        <div class="menu-foot">
+          <span class="price">{{ item.harga | rupiah }}</span>
+          <button
+            type="button"
+            class="btn-add"
+            data-id="{{ item.id }}"
+            data-nama="{{ item.nama }}"
+            data-harga="{{ item.harga }}"
+          >
+            + Tambah
+          </button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  <div class="menu-empty" id="menuEmptyState" hidden>
+    <p>Menu yang kamu cari tidak ditemukan.</p>
+    <button type="button" class="btn-outline" id="resetMenuFilterBtn">Reset Pencarian &amp; Filter</button>
+  </div>
+
+  {% if toppings %}
+  <section class="topping-box" id="toppingSection">
+    <h2>Topping Tambahan</h2>
+    <div class="topping-grid">
+      {% for t in toppings %}
+      <div class="topping-item">
+        <div>
+          <div class="topping-name">{{ t.nama }}</div>
+          <div class="topping-price">{{ t.harga | rupiah }}</div>
+        </div>
+        <button
+          type="button"
+          class="btn-add"
+          data-id="topping-{{ t.nama | lower | replace(' ', '-') }}"
+          data-nama="Topping: {{ t.nama }}"
+          data-harga="{{ t.harga }}"
+        >
+          + Tambah
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<script>
+  (function () {
+    const tabs = document.querySelectorAll(".tab-btn");
+    const cards = document.querySelectorAll("#menuGrid .menu-card");
+    const countText = document.getElementById("menuCountText");
+    const searchInput = document.getElementById("menuSearch");
+    const toppingSection = document.getElementById("toppingSection");
+    const emptyState = document.getElementById("menuEmptyState");
+    const resetBtn = document.getElementById("resetMenuFilterBtn");
+    let activeFilter = "Semua";
+
+    function applyFilters() {
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const matchCat = activeFilter === "Semua" || card.dataset.category === activeFilter;
+        const matchQuery = !q || (card.dataset.search || "").includes(q);
+        const show = matchCat && matchQuery;
+        card.style.display = show ? "" : "none";
+        if (show) visible += 1;
+      });
+
+      if (toppingSection) {
+        toppingSection.style.display = activeFilter === "Camilan" ? "none" : "";
+      }
+
+      if (emptyState) {
+        emptyState.hidden = visible > 0;
+      }
+
+      if (countText) {
+        countText.textContent = `${visible} varian tersedia`;
+      }
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activeFilter = tab.dataset.filter;
+        tabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilters);
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        activeFilter = "Semua";
+        if (searchInput) searchInput.value = "";
+        tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.filter === "Semua"));
+        applyFilters();
+      });
+    }
+
+    applyFilters();
+  })();
+</script>
+{% endblock %}

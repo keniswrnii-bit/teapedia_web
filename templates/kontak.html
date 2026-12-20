@@ -1,0 +1,538 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .contact-wrap {
+    max-width: 1160px;
+    margin: 24px auto 56px;
+    padding: 0 12px;
+  }
+
+  .contact-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 34px 40px;
+    margin-bottom: 22px;
+    background:
+      radial-gradient(circle at 10% 15%, rgba(245, 229, 186, 0.25) 0%, transparent 45%),
+      radial-gradient(circle at 92% 85%, rgba(62, 128, 96, 0.35) 0%, transparent 55%),
+      linear-gradient(145deg, #214e3a 0%, #143326 60%, #0b1f17 100%);
+    border: 1.5px solid rgba(229, 200, 120, 0.62);
+    box-shadow: 0 24px 52px rgba(20, 51, 38, 0.25);
+    color: #fdfaf2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .contact-banner::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(240, 215, 140, 0.38);
+    pointer-events: none;
+  }
+
+  .contact-banner-text {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+  }
+
+  .contact-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(240, 215, 140, 0.14);
+    border: 1px solid rgba(240, 215, 140, 0.42);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #f3dfb0;
+    margin-bottom: 10px;
+  }
+
+  .contact-banner h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.1rem, 3.6vw, 2.85rem);
+    font-weight: 700;
+    line-height: 1.08;
+    background: linear-gradient(135deg, #fbf0d1 0%, #e5c878 55%, #c8a24a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .contact-banner p {
+    color: rgba(253, 250, 242, 0.88);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .contact-pill-badge {
+    position: relative;
+    z-index: 2;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(240, 215, 140, 0.68);
+    background: linear-gradient(135deg, rgba(245, 229, 186, 0.18), rgba(200, 162, 74, 0.12));
+    color: #f5e5ba;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 22px;
+    margin-bottom: 22px;
+  }
+
+  .card-dark-gold {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 28px 30px;
+    background:
+      radial-gradient(circle at 90% 10%, rgba(240, 215, 140, 0.18) 0%, transparent 45%),
+      linear-gradient(160deg, #1d4433 0%, #143326 62%, #0c2118 100%);
+    border: 1.5px solid rgba(229, 200, 120, 0.55);
+    box-shadow: 0 18px 38px rgba(20, 51, 38, 0.18);
+    color: #fdfaf2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .card-dark-gold::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 17px;
+    border: 1px solid rgba(240, 215, 140, 0.25);
+    pointer-events: none;
+  }
+
+  .card-dark-gold > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tag-gold {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #f3dfb0;
+    background: rgba(240, 215, 140, 0.14);
+    border: 1px solid rgba(240, 215, 140, 0.42);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .card-dark-gold h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+    color: #f5e5ba;
+    margin-bottom: 10px;
+  }
+
+  .contact-address-dark {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.55;
+    margin-bottom: 8px;
+  }
+
+  .contact-subnote-dark {
+    font-size: 0.88rem;
+    color: rgba(253, 250, 242, 0.78);
+    margin-bottom: 14px;
+  }
+
+  .service-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .service-chip-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #f5e5ba;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(240, 215, 140, 0.35);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .service-chip-dark::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e5c878;
+  }
+
+  .card-cream-gold {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 28px 30px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(200, 162, 74, 0.14) 0%, transparent 48%),
+      linear-gradient(180deg, #fffdf8 0%, #f6efe0 100%);
+    border: 1.5px solid rgba(200, 162, 74, 0.55);
+    box-shadow: 0 16px 34px rgba(20, 51, 38, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .card-cream-gold::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 17px;
+    border: 1px solid rgba(200, 162, 74, 0.28);
+    pointer-events: none;
+  }
+
+  .card-cream-gold > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tag-cream {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7a5c12;
+    background: #f3e7c4;
+    border: 1px solid rgba(200, 162, 74, 0.52);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .card-cream-gold h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+    color: #143326;
+    margin-bottom: 12px;
+  }
+
+  .contact-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 0.95rem;
+    color: #1d2b24;
+  }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .meta-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 25px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: #143326;
+    color: #f3dfb0;
+    border: 1px solid rgba(200, 162, 74, 0.65);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ig-link {
+    color: #143326;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1.5px solid #c8a24a;
+    padding-bottom: 1px;
+  }
+
+  .actions-dark,
+  .actions-cream {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 16px;
+  }
+
+  .actions-dark {
+    border-top: 1px solid rgba(240, 215, 140, 0.25);
+  }
+
+  .actions-cream {
+    border-top: 1px solid rgba(200, 162, 74, 0.35);
+  }
+
+  .btn-wa-gold,
+  .btn-copy-gold,
+  .btn-copy-cream,
+  .btn-map-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .btn-wa-gold {
+    background: linear-gradient(135deg, #f5e5ba 0%, #c8a24a 100%) !important;
+    color: #143326 !important;
+    border: 1px solid rgba(245, 229, 186, 0.7);
+    box-shadow: 0 8px 20px rgba(200, 162, 74, 0.3);
+  }
+
+  .btn-copy-gold {
+    background: rgba(245, 229, 186, 0.14);
+    color: #f5e5ba;
+    border: 1.5px solid rgba(240, 215, 140, 0.65);
+  }
+
+  .btn-copy-cream {
+    background: #fffaf0;
+    color: #143326;
+    border: 1.5px solid #c8a24a;
+  }
+
+  .btn-map-link {
+    background: linear-gradient(135deg, #f5e5ba 0%, #c8a24a 100%) !important;
+    color: #143326 !important;
+    border: 1px solid rgba(200, 162, 74, 0.75);
+    padding: 9px 18px;
+  }
+
+  .btn-wa-gold:hover,
+  .btn-copy-gold:hover,
+  .btn-copy-cream:hover,
+  .btn-map-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .map-card {
+    background: linear-gradient(180deg, #fffdf8 0%, #f6efe0 100%);
+    border: 1.5px solid rgba(200, 162, 74, 0.58);
+    border-radius: 26px;
+    padding: 20px 22px 22px;
+    box-shadow: 0 18px 38px rgba(20, 51, 38, 0.1);
+  }
+
+  .map-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 4px 16px;
+    border-bottom: 1px solid rgba(200, 162, 74, 0.35);
+    margin-bottom: 16px;
+  }
+
+  .map-header h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.28rem;
+    color: #143326;
+  }
+
+  .map-header span {
+    display: block;
+    font-size: 0.85rem;
+    color: #5b6760;
+    margin-top: 2px;
+  }
+
+  .map-frame {
+    width: 100%;
+    height: 340px;
+    border: 1.5px solid rgba(200, 162, 74, 0.52);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .map-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .copy-toast-dark {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #f5e5ba;
+  }
+
+  .copy-toast-cream {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #7a5c12;
+  }
+
+  @media (max-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+    .contact-banner {
+      padding: 26px 22px;
+    }
+  }
+</style>
+
+<section class="contact-wrap">
+  <div class="contact-banner">
+    <div class="contact-banner-text">
+      <div class="contact-kicker">
+        <span>&#9670;</span>
+        <span>OUTLET SERANG &bull; TEAPEDIA BAIM</span>
+        <span>&#9670;</span>
+      </div>
+      <h1>Lokasi &amp; Kontak</h1>
+      <p>
+        Mampir langsung ke outlet untuk menikmati racikan teh dan camilan hangat, atau hubungi kami untuk pre-order dan pesanan rombongan.
+      </p>
+    </div>
+    <div class="contact-pill-badge">Open Daily</div>
+  </div>
+
+  <div class="contact-grid">
+    <article class="card-dark-gold">
+      <div>
+        <span class="tag-gold">Alamat Outlet</span>
+        <h2>Teapedia Baim Serang</h2>
+        <p class="contact-address-dark">
+          Jl. Mayabon No. 3/6, Banjarsari, Kec. Cipocok Jaya, Kota Serang, Banten
+        </p>
+        <p class="contact-subnote-dark">
+          Buka setiap hari &bull; Tersedia dine-in, takeaway, dan pre-order via WhatsApp.
+        </p>
+        <div class="service-chips">
+          <span class="service-chip-dark">Dine-In</span>
+          <span class="service-chip-dark">Takeaway</span>
+          <span class="service-chip-dark">Pre-Order WA</span>
+        </div>
+      </div>
+      <div class="actions-dark">
+        <button
+          type="button"
+          class="btn-copy-gold"
+          onclick="copyText('Jl. Mayabon No. 3/6, Banjarsari, Kec. Cipocok Jaya, Kota Serang, Banten', 'alamat-status')"
+        >
+          Salin Alamat
+        </button>
+        <span id="alamat-status" class="copy-toast-dark"></span>
+      </div>
+    </article>
+
+    <article class="card-cream-gold">
+      <div>
+        <span class="tag-cream">Pemesanan &amp; Media Sosial</span>
+        <h2>Terhubung dengan Kami</h2>
+        <div class="contact-meta">
+          <div class="meta-row">
+            <span class="meta-badge">WA</span>
+            <span><strong>WhatsApp:</strong> 0858-9611-0508 (6285896110508)</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-badge">IG</span>
+            <span>
+              <strong>Instagram:</strong>
+              <a href="https://instagram.com/teapedia_baim" target="_blank" rel="noopener" class="ig-link">@teapedia_baim</a>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="actions-cream">
+        <a
+          href="https://wa.me/6285896110508?text=Halo%20Teapedia%20Baim%20Serang%2C%20saya%20ingin%20memesan"
+          target="_blank"
+          rel="noopener"
+          class="btn-wa-gold"
+        >
+          Chat WhatsApp Sekarang
+        </a>
+        <button type="button" class="btn-copy-cream" onclick="copyText('6285896110508', 'wa-status')">
+          Salin WA
+        </button>
+        <span id="wa-status" class="copy-toast-cream"></span>
+      </div>
+    </article>
+  </div>
+
+  <div class="map-card">
+    <div class="map-header">
+      <div>
+        <h3>Peta Lokasi Cipocok Jaya</h3>
+        <span>Jl. Mayabon No. 3/6, Banjarsari, Kota Serang</span>
+      </div>
+      <a
+        href="https://www.google.com/maps/search/?api=1&query=Jl.+Mayabon+No.+3%2F6,+Banjarsari,+Cipocok+Jaya,+Kota+Serang,+Banten"
+        target="_blank"
+        rel="noopener"
+        class="btn-map-link"
+      >
+        Buka di Google Maps &rarr;
+      </a>
+    </div>
+    <div class="map-frame">
+      <iframe
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Jl.+Mayabon+No.+3/6,+Banjarsari,+Cipocok+Jaya,+Kota+Serang,+Banten&output=embed"
+        title="Peta Teapedia Baim Serang"
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<script>
+  function copyText(value, targetId) {
+    const el = document.getElementById(targetId);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(() => {
+        if (el) el.textContent = "Tersalin";
+      }).catch(() => {
+        if (el) el.textContent = value;
+      });
+    } else if (el) {
+      el.textContent = value;
+    }
+  }
+</script>
+{% endblock %}

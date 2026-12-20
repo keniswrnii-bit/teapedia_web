@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Teapedia Baim Serang{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261220_mewah" />
+</head>
+<body>
+  {% set ep = request.endpoint or '' %}
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-title">Teapedia</span>
+        <span class="brand-sub">BAIM &middot; SERANG</span>
+      </a>
+
+      <nav class="nav-pills" aria-label="Navigasi Utama">
+        <a class="nav-pill {{ 'active' if ep == 'index' else '' }}" href="{{ url_for('index') }}">Beranda</a>
+        <a class="nav-pill {{ 'active' if ep == 'menu' else '' }}" href="{{ url_for('menu') }}">Katalog Menu</a>
+        <a class="nav-pill {{ 'active' if ep == 'kontak' else '' }}" href="{{ url_for('kontak') }}">Lokasi &amp; Kontak</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-outline" id="openCartBtn" data-open-cart>
+          Keranjang (<span id="cartCount" data-cart-count>{{ cart_count or 0 }}</span>)
+        </button>
+        <a class="btn-wa" href="https://wa.me/6285896110508?text={{ 'Halo Teapedia Baim Serang, saya ingin bertanya tentang menu.' | urlencode }}" target="_blank" rel="noopener">
+          Pesan via WA
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>Teapedia Baim Serang</strong> &mdash; Jl. Mayabon No. 3/6, Banjarsari, Cipocok Jaya, Kota Serang</div>
+      <div>Instagram: @teapedia_baim &middot; WA: 0858-9611-0508</div>
+    </div>
+  </footer>
+
+  <!-- STICKY CART BAR KHUSUS HP -->
+  <div class="mobile-cart-bar" id="mobileCartBar" hidden>
+    <div class="mobile-cart-info">
+      <span class="mobile-cart-label">Keranjang Aktif</span>
+      <strong id="mobileCartSummary">0 item &middot; Rp 0</strong>
+    </div>
+    <button type="button" class="btn-gold mobile-cart-cta" data-open-cart>
+      Lihat Keranjang
+    </button>
+  </div>
+
+  <!-- MODAL KERANJANG BELANJA -->
+  <div class="modal-backdrop" id="cartModal" aria-hidden="true">
+    <div class="modal-card cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <div class="modal-head">
+        <h3 id="cartModalTitle">Keranjang Pesanan</h3>
+        <button type="button" class="btn-close-cart" id="closeCartBtn" data-close-cart aria-label="Tutup">
+          Tutup &times;
+        </button>
+      </div>
+
+      <div class="cart-list" id="cartList"></div>
+
+      <div class="cart-note-wrap">
+        <label class="cart-note-label" for="cartNoteInput">Catatan (opsional: less ice / level gula)</label>
+        <input
+          type="text"
+          id="cartNoteInput"
+          class="cart-note-input"
+          placeholder="Contoh: 1 rose milk tea less ice"
+          maxlength="140"
+        />
+      </div>
+
+      <div class="cart-pay-wrap">
+        <div class="cart-pay-label">Rencana metode bayar (dibayar setelah stok dikonfirmasi):</div>
+        <div class="pay-pills" role="radiogroup" aria-label="Metode Pembayaran">
+          <button type="button" class="pay-pill is-active" data-pay="QRIS">QRIS</button>
+          <button type="button" class="pay-pill" data-pay="DANA">DANA</button>
+          <button type="button" class="pay-pill" data-pay="SeaBank">SeaBank</button>
+          <button type="button" class="pay-pill" data-pay="Transfer Bank">Transfer</button>
+        </div>
+      </div>
+
+      <div class="cart-footer">
+        <div class="cart-total-row">
+          <span>Total:</span>
+          <span id="cartTotal" data-cart-total>Rp 0</span>
+        </div>
+
+        <div class="cart-actions">
+          <button type="button" class="btn-outline" id="clearCartBtn">Kosongkan</button>
+          <button type="button" class="btn-checkout-wa" id="checkoutWaBtn">
+            Cek Stok &amp; Pesan WA (<span id="cartTotalQtyBtn">0</span> Item)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (window.__teapediaCartReady) return;
+      window.__teapediaCartReady = true;
+
+      const CART_KEY = "teapedia_cart_v1";
+      const NOTE_KEY = "teapedia_cart_note_v1";
+      const PAY_KEY = "teapedia_cart_pay_v1";
+      const WA_NUMBER = "6285896110508";
+
+      function readCart() {
+        try {
+          const data = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeCart(cart) {
+        try {
+          localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        } catch {}
+        renderCart();
+      }
+
+      function readNote() {
+        try {
+          return localStorage.getItem(NOTE_KEY) || "";
+        } catch {
+          return "";
+        }
+      }
+
+      function writeNote(val) {
+        try {
+          localStorage.setItem(NOTE_KEY, val);
+        } catch {}
+      }
+
+      function readPay() {
+        try {
+          return localStorage.getItem(PAY_KEY) || "QRIS";
+        } catch {
+          return "QRIS";
+        }
+      }
+
+      function writePay(val) {
+        try {
+          localStorage.setItem(PAY_KEY, val);
+        } catch {}
+        document.querySelectorAll(".pay-pill").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.pay === val);
+        });
+      }
+
+      function formatRp(num) {
+        return "Rp " + Number(num || 0).toLocaleString("id-ID");
+      }
+
+      function esc(text) {
+        const div = document.createElement("div");
+        div.textContent = String(text ?? "");
+        return div.innerHTML;
+      }
+
+      function parsePrice(val) {
+        if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+        const digits = String(val || "").replace(/[^\d]/g, "");
+        return Number(digits || 0);
+      }
+
+      function addToCart(id, nama, harga) {
+        const cart = readCart();
+        const price = parsePrice(harga);
+        const found = cart.find((item) => item.id === id);
+        if (found) {
+          found.qty += 1;
+        } else {
+          cart.push({ id, nama, harga: price, qty: 1 });
+        }
+        writeCart(cart);
+      }
+
+      window.addToCart = addToCart;
+
+      function stepQty(id, delta) {
+        const cart = readCart();
+        const idx = cart.findIndex((item) => item.id === id);
+        if (idx === -1) return;
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) {
+          cart.splice(idx, 1);
+        }
+        writeCart(cart);
+      }
+
+      function syncMobileBar(totalQty, totalHarga) {
+        const bar = document.getElementById("mobileCartBar");
+        const summary = document.getElementById("mobileCartSummary");
+        if (!bar) return;
+        if (totalQty > 0) {
+          bar.hidden = false;
+          if (summary) summary.textContent = `${totalQty} item · ${formatRp(totalHarga)}`;
+          document.body.classList.add("has-mobile-cart");
+        } else {
+          bar.hidden = true;
+          document.body.classList.remove("has-mobile-cart");
+        }
+      }
+
+      function renderCart() {
+        const cart = readCart();
+        const totalQty = cart.reduce((s, item) => s + (Number(item.qty) || 0), 0);
+        const totalHarga = cart.reduce((s, item) => s + (Number(item.harga) || 0) * (Number(item.qty) || 0), 0);
+
+        document.querySelectorAll("#cartCount, [data-cart-count], #cartTotalQtyBtn").forEach((el) => {
+          el.textContent = totalQty;
+        });
+        document.querySelectorAll("#cartTotal, [data-cart-total]").forEach((el) => {
+          el.textContent = formatRp(totalHarga);
+        });
+
+        syncMobileBar(totalQty, totalHarga);
+
+        const noteInput = document.getElementById("cartNoteInput");
+        if (noteInput && noteInput.value !== readNote() && document.activeElement !== noteInput) {
+          noteInput.value = readNote();
+        }
+
+        const activePay = readPay();
+        document.querySelectorAll(".pay-pill").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.pay === activePay);
+        });
+
+        const listEl = document.getElementById("cartList");
+        if (!listEl) return;
+
+        if (!cart.length) {
+          listEl.innerHTML = `<div class="cart-empty">Keranjang masih kosong. Klik <strong>+ Tambah</strong> pada menu pilihanmu!</div>`;
+          return;
+        }
+
+        listEl.innerHTML = cart
+          .map(
+            (item) => `
+            <div class="cart-row">
+              <div class="cart-item-info">
+                <div class="cart-name">${esc(item.nama)}</div>
+                <div class="cart-sub">${formatRp(item.harga)} x ${item.qty} = ${formatRp(item.harga * item.qty)}</div>
+              </div>
+              <div class="qty-box">
+                <button type="button" data-step="-1" data-id="${esc(item.id)}" aria-label="Kurangi">&minus;</button>
+                <span>${item.qty}</span>
+                <button type="button" data-step="1" data-id="${esc(item.id)}" aria-label="Tambah">+</button>
+              </div>
+            </div>`
+          )
+          .join("");
+      }
+
+      window.openCartModal = function () {
+        const modal = document.getElementById("cartModal");
+        if (!modal) return;
+        renderCart();
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+      };
+
+      window.closeCartModal = function () {
+        const modal = document.getElementById("cartModal");
+        if (!modal) return;
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+      };
+
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.id === "cartNoteInput") {
+          writeNote(e.target.value);
+        }
+      });
+
+      document.addEventListener(
+        "click",
+        function (e) {
+          const addBtn = e.target.closest(".btn-add, .btn-add-soft, [data-add-cart]");
+          if (addBtn) {
+            e.preventDefault();
+            const card = addBtn.closest(".fav-card, .menu-card, .topping-item, article, [data-id]") || addBtn;
+            const nama =
+              addBtn.dataset.nama ||
+              card.querySelector(".menu-title, .topping-name, h2, h3")?.textContent?.trim() ||
+              "Menu Teapedia";
+            const hargaRaw =
+              addBtn.dataset.harga ||
+              card.querySelector(".fav-price, .price, .topping-price")?.textContent ||
+              0;
+            const id =
+              addBtn.dataset.id ||
+              card.dataset.id ||
+              nama.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+            addToCart(id, nama, hargaRaw);
+
+            if (!addBtn.dataset.origText) addBtn.dataset.origText = addBtn.textContent.trim();
+            addBtn.textContent = "✓ Masuk";
+            clearTimeout(addBtn._t);
+            addBtn._t = setTimeout(() => {
+              addBtn.textContent = addBtn.dataset.origText || "+ Tambah";
+            }, 650);
+            return;
+          }
+
+          const stepBtn = e.target.closest(".qty-box button[data-step], [data-cart-step]");
+          if (stepBtn) {
+            e.preventDefault();
+            const delta = Number(stepBtn.dataset.step ?? stepBtn.dataset.cartStep ?? 0);
+            stepQty(stepBtn.dataset.id, delta);
+            return;
+          }
+
+          const payBtn = e.target.closest(".pay-pill");
+          if (payBtn) {
+            e.preventDefault();
+            writePay(payBtn.dataset.pay || "QRIS");
+            return;
+          }
+
+          if (e.target.closest("#openCartBtn, [data-open-cart]")) {
+            e.preventDefault();
+            window.openCartModal();
+            return;
+          }
+
+          if (e.target.closest("#closeCartBtn, [data-close-cart]") || e.target.id === "cartModal") {
+            e.preventDefault();
+            window.closeCartModal();
+            return;
+          }
+
+          if (e.target.closest("#clearCartBtn")) {
+            e.preventDefault();
+            writeCart([]);
+            return;
+          }
+
+          if (e.target.closest("#checkoutWaBtn")) {
+            e.preventDefault();
+            const cart = readCart();
+            if (!cart.length) {
+              alert("Keranjang masih kosong, pilih menu dulu ya!");
+              return;
+            }
+            const lines = ["Halo Teapedia Baim Serang, saya mau pesan:"];
+            let total = 0;
+            cart.forEach((item, i) => {
+              const sub = item.harga * item.qty;
+              total += sub;
+              lines.push(`${i + 1}. ${item.nama} (${item.qty}x) - ${formatRp(sub)}`);
+            });
+            const note = readNote().trim();
+            if (note) {
+              lines.push(`Catatan: ${note}`);
+            }
+            lines.push(`Rencana Bayar: ${readPay()}`);
+            lines.push(`\nTotal: *${formatRp(total)}*`);
+            lines.push(`(Mohon konfirmasi stoknya dulu ya kak)`);
+            window.open(
+              `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`,
+              "_blank",
+              "noopener"
+            );
+          }
+        },
+        true
+      );
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") window.closeCartModal();
+      });
+
+      document.addEventListener("DOMContentLoaded", renderCart);
+      renderCart();
+    })();
+  </script>
+</body>
+</html>
